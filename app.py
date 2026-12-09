@@ -16,6 +16,7 @@ from functools import wraps
 
 from flask import (
     Flask,
+    Response,
     abort,
     flash,
     jsonify,
@@ -341,6 +342,27 @@ def modern_home():
     response = send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "modern-design.html"))
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     return response
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    base = request.url_root.rstrip("/")
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n"
+        "</urlset>\n"
+    )
+    return Response(xml, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots():
+    base = request.url_root.rstrip("/")
+    return Response(
+        f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n",
+        mimetype="text/plain",
+    )
 
 
 # ---------------- Admin ----------------
